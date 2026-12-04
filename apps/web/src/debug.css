@@ -200,6 +200,15 @@
   user-select: none;
 }
 
+.m8-debug .m8-section > summary:hover {
+  background: var(--dt-raised);
+}
+
+.m8-debug .m8-section > summary:focus-visible {
+  outline: 1px solid var(--dt-accent);
+  outline-offset: -1px;
+}
+
 .m8-debug [role="tabpanel"] > :first-child,
 .m8-debug [role="tabpanel"] > :first-child > summary {
   border-top: none;
@@ -232,15 +241,6 @@
   transform: rotate(90deg);
 }
 
-.m8-debug .m8-section > summary:hover {
-  background: var(--dt-raised);
-}
-
-.m8-debug .m8-section > summary:focus-visible {
-  outline: 1px solid var(--dt-accent);
-  outline-offset: -1px;
-}
-
 /* Buttons: small, flat, with a hairline border. */
 .m8-debug button {
   height: auto;
@@ -255,13 +255,21 @@
   cursor: pointer;
 }
 
-.m8-debug button:hover:not(.m8-tab) {
-  background: var(--dt-raised);
-}
-
 .m8-debug button:focus-visible {
   outline: 1px solid var(--dt-accent);
   outline-offset: 1px;
+}
+
+/* A button in a slider row is smaller. */
+.m8-debug .m8-row button {
+  min-height: 18px;
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.m8-debug button:hover:not(.m8-tab) {
+  background: var(--dt-raised);
 }
 
 /* A switch that is on: blue, as DevTools marks a toggled tool. */
@@ -358,11 +366,4 @@
 .m8-debug .m8-chips .m8-slider {
   flex: 1 1 5rem;
   width: auto;
-}
-
-.m8-debug .m8-row button {
-  min-height: 18px;
-  padding: 0 6px;
-  font-size: 11px;
-  line-height: 16px;
 }

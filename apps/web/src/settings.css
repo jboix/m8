@@ -292,12 +292,6 @@
   cursor: pointer;
 }
 
-.m8-setting-button:hover:not(:disabled),
-.m8-setting-button:focus-visible {
-  border-color: var(--accent);
-  outline: none;
-}
-
 .m8-setting-button:focus-visible {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent);
 }
@@ -310,6 +304,19 @@
 /* Inside a row, a button sits beside its label, not at the top of the row. */
 .m8-setting .m8-setting-button {
   align-self: center;
+}
+
+/* Inside a list of facts or faces, a button is smaller. */
+.m8-setting-facts .m8-setting-button {
+  min-height: 2rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.m8-setting-button:focus-visible,
+.m8-setting-button:hover:not(:disabled) {
+  border-color: var(--accent);
+  outline: none;
 }
 
 .m8-setting-primary {
@@ -328,8 +335,8 @@
   color: var(--danger);
 }
 
-.m8-setting-danger:hover:not(:disabled),
-.m8-setting-danger:focus-visible {
+.m8-setting-danger:focus-visible,
+.m8-setting-danger:hover:not(:disabled) {
   border-color: var(--danger);
 }
 
@@ -396,12 +403,6 @@
 
 .m8-setting-facts li:first-child {
   border-top: none;
-}
-
-.m8-setting-facts .m8-setting-button {
-  min-height: 2rem;
-  padding: 0.3rem 0.7rem;
-  font-size: 0.82rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
