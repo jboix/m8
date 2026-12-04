@@ -78,9 +78,22 @@
   cursor: pointer;
 }
 
-.m8-setup button:hover:not(:disabled),
+.m8-setup-name {
+  width: min(100%, 24rem);
+  padding: 0.85rem 1rem;
+  /* Sixteen pixels or more, or iOS zooms the page when the field is focused. */
+  font-size: max(1rem, 16px);
+  text-align: center;
+}
+
+.m8-setup button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.m8-setup-name:focus-visible,
 .m8-setup button:focus-visible,
-.m8-setup-name:focus-visible {
+.m8-setup button:hover:not(:disabled) {
   border-color: var(--accent);
   outline: none;
 }
@@ -93,14 +106,6 @@
   border-color: var(--accent);
   box-shadow: 0 0 1.2rem rgb(56 205 255 / 22%);
   color: var(--accent);
-}
-
-.m8-setup-name {
-  width: min(100%, 24rem);
-  padding: 0.85rem 1rem;
-  /* Sixteen pixels or more, or iOS zooms the page when the field is focused. */
-  font-size: max(1rem, 16px);
-  text-align: center;
 }
 
 /* Read before the button that wakes him: camera frames go to the provider. */
@@ -124,11 +129,6 @@
   background: var(--accent);
   color: var(--panel);
   font-weight: 600;
-}
-
-.m8-setup button:disabled {
-  cursor: default;
-  opacity: 0.35;
 }
 
 /* The Gemini step's two model pickers: the settings rows, in a column the width of the field. */
