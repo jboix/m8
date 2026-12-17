@@ -39,6 +39,7 @@ function Picker({ label, hint, value, options, disabled, onChange }: PickerProps
             onChange(event.target.value);
           }}
         >
+          {value === null ? <option value="" disabled /> : null}
           {missing ? <option value={value}>{value}</option> : null}
           {shown.map((model) => (
             <option key={model.id} value={model.id}>

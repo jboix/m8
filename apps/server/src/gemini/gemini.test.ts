@@ -51,6 +51,32 @@ describe('sortModels', () => {
 });
 
 describe('the account', () => {
+  test('switches the next conversation to Gemini 4 Live and keeps the memory model', async () => {
+    const db = openDatabase(':memory:');
+    const account = await fakeAccount(db, async () =>
+      Response.json({
+        models: [
+          { name: 'models/gemini-3.8-live', supportedGenerationMethods: ['bidiGenerateContent'] },
+          { name: 'models/gemini-3.8-flash', supportedGenerationMethods: ['generateContent'] },
+          {
+            name: 'models/gemini-4-live',
+            displayName: 'Gemini 4 Live',
+            supportedGenerationMethods: ['bidiGenerateContent'],
+          },
+        ],
+      }),
+    );
+    const initial = await account.setKey(GOOD_KEY);
+    expect(initial.live).toBe('gemini-4-live');
+    await account.choose({ live: 'gemini-3.8-live' });
+    const models = await account.models();
+    expect(models.live[0]).toEqual({ id: 'gemini-4-live', name: 'Gemini 4 Live' });
+    const chosen = await account.choose({ live: 'gemini-4-live' });
+    expect(chosen.memory).toBe(initial.memory);
+    const call = await account.forCall('live', { purpose: 'conversation' });
+    expect(call.model).toBe('gemini-4-live');
+  });
+
   test('has no key and no models until one is set', async () => {
     const account = await fakeAccount(openDatabase(':memory:'));
 
