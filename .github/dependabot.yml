@@ -10,7 +10,13 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # A dependency goes into the first group that matches it. A major update
+    # outside the first two groups gets its own pull request.
     groups:
+      # The audio and vision packages move together.
+      mediapipe:
+        patterns:
+          - '@mediapipe/*'
       dev-tooling:
         patterns:
           - '@biomejs/*'
@@ -18,6 +24,18 @@ updates:
           - dependency-cruiser
           - knip
           - husky
+      # Two groups, so the commit says `deps` or `deps-dev` and the release rule
+      # counts only an update of what the package bundles.
+      production:
+        dependency-type: production
+        patterns:
+          - '*'
+        update-types: ['minor', 'patch']
+      development:
+        dependency-type: development
+        patterns:
+          - '*'
+        update-types: ['minor', 'patch']
     ignore:
       # dependency-cruiser cannot parse TypeScript 7 and silently cruises zero
       # modules, so the architecture gate would pass while checking nothing.
@@ -30,6 +48,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      action-updates:
+        patterns:
+          - '*'
     # An action update changes no file in the package, so it must not match the
     # release rule for `chore(deps)`.
     commit-message:
