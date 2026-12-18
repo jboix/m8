@@ -87,6 +87,10 @@ Conventional Commits: `type(scope): description`. Valid types are `feat`, `fix`,
 `chore`, `docs`, `refactor`, `test` and `ci`. The types decide the next release:
 `fix` is a patch, `feat` a minor, a breaking change a major.
 
+A dependency update is a patch too: `chore(deps)` or `build(deps)`. The package
+bundles its dependencies, so an update reaches people only through a release.
+`chore(deps-dev)` and `ci(deps)` release nothing.
+
 `bun install` sets up the git hooks. Do not skip them.
 
 | Hook         | What it runs              |
