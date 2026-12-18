@@ -1,9 +1,15 @@
 version: 2
+
+# Each entry waits seven days after a release before it proposes it, so a
+# version that is pulled or found compromised in its first days never reaches a
+# pull request.
 updates:
   - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       dev-tooling:
         patterns:
@@ -22,6 +28,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     # An action update changes no file in the package, so it must not match the
     # release rule for `chore(deps)`.
     commit-message:

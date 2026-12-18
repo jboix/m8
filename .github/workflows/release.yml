@@ -17,32 +17,36 @@ jobs:
     steps:
       - name: Mint the release bot token
         id: bot-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          # The token gets what semantic-release uses and nothing else the app
+          # may hold: the version commit, the tag and the GitHub Release, and
+          # the comments on the issues and pull requests a release closes.
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
 
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: true
           token: ${{ steps.bot-token.outputs.token }}
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: '.tool-versions'
 
       # semantic-release runs on Node 26.13 or later, and npm publishes the
-      # package.
+      # package. Trusted publishing needs npm 11.5.1 or later, and Node 26.13
+      # ships a later one.
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '^26.13'
-
-      - name: Update npm (trusted publishing needs npm 11.5.1 or later)
-        run: npm install -g npm@^11.5.1
 
       - name: Install dependencies
         env:

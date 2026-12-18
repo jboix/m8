@@ -128,7 +128,7 @@ is done.
 - **pre-commit**: Biome on the staged files.
 - **pre-push**: `bun run check`.
 - **CI** (`.github/workflows/quality.yml`): the same gate, plus commitlint on
-  pull requests.
+  pull requests and zizmor on the workflows.
 
 Do not skip the hooks. Fix every warning when it appears.
 
