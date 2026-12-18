@@ -1,0 +1,106 @@
+name: Commit Biome config
+
+# The second half of the migration on a Dependabot pull request. The Migrate
+# Biome config workflow ran the updated dependencies and left the migrated
+# `biome.json` as an artifact. This workflow commits it to Dependabot's branch
+# as the regen bot, a GitHub App that can write repository contents and nothing
+# else.
+#
+# A push by the workflow's own GITHUB_TOKEN starts no workflow, so the Quality
+# check would never run on the new commit. A push by an app does start it.
+#
+# A `workflow_run` workflow always runs the file on the default branch, and the
+# `regen` environment must hand its secrets to `main` alone. A pull request can
+# therefore neither change these steps nor reach the app's key. This job runs no
+# code from the branch: it copies one file and commits.
+on:
+  workflow_run:
+    workflows: ['Migrate Biome config']
+    types:
+      - completed
+
+concurrency:
+  group: biome-commit-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  commit:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/bun/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: regen
+
+    permissions:
+      contents: read
+      # To read the artifact of the Migrate Biome config run.
+      actions: read
+
+    steps:
+      # The commit the file was made from, not the branch's head: if Dependabot
+      # pushed again since, the push below is refused, and the newer push has its
+      # own Migrate Biome config run.
+      - name: Checkout the commit the file was made from
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Fetch the file
+        uses: actions/download-artifact@v8
+        with:
+          name: regenerated
+          path: ${{ runner.temp }}/regenerated
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      # The artifact comes from a run of updated dependencies, so it is copied as
+      # data: only `biome.json` is replaced, and only by a regular file.
+      - name: Take the Biome config, nothing else
+        id: files
+        env:
+          MADE: ${{ runner.temp }}/regenerated/biome.json
+        run: |
+          if [ ! -f "$MADE" ] || [ -L "$MADE" ]; then
+            echo "::error::the artifact has no regular file for biome.json"
+            exit 1
+          fi
+          cp -- "$MADE" biome.json
+          if git diff --quiet -- biome.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- biome.json
+          fi
+
+      - name: Mint the regen bot token
+        if: steps.files.outputs.changed == 'true'
+        id: bot-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.REGEN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.REGEN_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      # `[dependabot skip]` lets Dependabot rebase over this commit. A rebase
+      # drops it, and the two workflows make and commit the file again.
+      - name: Commit and push as the regen bot
+        if: steps.files.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.bot-token.outputs.token }}
+          SLUG: ${{ steps.bot-token.outputs.app-slug }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          id="$(gh api "/users/${SLUG}[bot]" --jq .id)"
+          git config user.name "${SLUG}[bot]"
+          git config user.email "${id}+${SLUG}[bot]@users.noreply.github.com"
+          git add --update -- biome.json
+          git commit --quiet \
+            -m "chore: migrate the Biome config" \
+            -m "The dependency update changed the Biome version. The file comes from biome migrate." \
+            -m "[dependabot skip]"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
