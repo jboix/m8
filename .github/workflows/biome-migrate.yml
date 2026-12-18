@@ -1,0 +1,60 @@
+name: Migrate Biome config
+
+# Dependabot changes only the manifest and the lockfile. A new version of Biome
+# leaves `biome.json` on the schema of the version before, and Biome reports the
+# mismatch on every run.
+#
+# This workflow runs `biome migrate` on Dependabot's branch and keeps
+# `biome.json` as an artifact. It runs the updated dependencies, so it holds no
+# secret and cannot push. The Commit Biome config workflow takes the artifact
+# from here and commits it.
+on:
+  push:
+    branches:
+      - 'dependabot/bun/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  migrate:
+    # Only Dependabot's own pushes. The regen bot's commit lands on the same
+    # branch, and its config is already migrated.
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: '.tool-versions'
+
+      - name: Install dependencies
+        env:
+          CI: true
+          HUSKY: '0'
+        run: |
+          bun install --frozen-lockfile
+
+      - name: Migrate the Biome config
+        run: |
+          bunx biome migrate --write
+
+      # The file is kept whether it changed or not: the commit job compares it.
+      - name: Keep the file
+        uses: actions/upload-artifact@v7
+        with:
+          name: regenerated
+          path: biome.json
+          if-no-files-found: error
+          retention-days: 1
