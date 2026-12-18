@@ -9,6 +9,7 @@
  */
 
 import type { Database } from 'bun:sqlite';
+import { upgradeWebSocket, websocket } from '@hono/bun';
 import {
   CONTEXT_TOKENS,
   DEFAULT_LANGUAGE,
@@ -23,7 +24,6 @@ import {
   VoiceName,
 } from '@m8/shared';
 import { Hono } from 'hono';
-import { createBunWebSocket } from 'hono/bun';
 import type { WSContext } from 'hono/ws';
 import { createGeminiLive } from '../brain/gemini-live.ts';
 import type { BrainEvent, RealtimeBrain } from '../brain/types.ts';
@@ -33,8 +33,6 @@ import { keepSession, type SessionKeeper } from '../memory/keeper.ts';
 import { personaFor } from '../persona.ts';
 import { runServerTool } from '../tools/index.ts';
 import { endCall, recordTurn } from '../usage/ledger.ts';
-
-const { upgradeWebSocket, websocket } = createBunWebSocket();
 
 /** Bun needs this alongside `fetch` for any of the upgrades to work. */
 export { websocket };

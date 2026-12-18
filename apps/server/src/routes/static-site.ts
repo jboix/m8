@@ -5,8 +5,8 @@
  */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { serveStatic } from '@hono/bun';
 import { Hono } from 'hono';
-import { serveStatic } from 'hono/bun';
 import { etag } from 'hono/etag';
 import type { Environment } from '../env.ts';
 
