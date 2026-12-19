@@ -15,6 +15,7 @@
     [
       "@semantic-release/exec",
       {
+        "verifyConditionsCmd": "bun run pack",
         "prepareCmd": "npm pkg set version=${nextRelease.version} && bun run pack"
       }
     ],
