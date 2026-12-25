@@ -10,10 +10,10 @@
     "build": "echo 'no build step: Bun runs the TypeScript directly'"
   },
   "dependencies": {
-    "@hono/bun": "1.0.1",
+    "@hono/bun": "1.0.2",
     "@m8/persona": "workspace:*",
     "@m8/shared": "workspace:*",
-    "hono": "5.0.1",
+    "hono": "5.0.3",
     "zod": "4.6.7"
   }
 }
