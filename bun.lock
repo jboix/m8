@@ -38,8 +38,8 @@
       "dependencies": {
         "@m8/salience": "workspace:*",
         "@m8/shared": "workspace:*",
-        "@mediapipe/tasks-audio": "1.3.0",
-        "@mediapipe/tasks-vision": "1.3.0",
+        "@mediapipe/tasks-audio": "1.4.0",
+        "@mediapipe/tasks-vision": "1.4.0",
         "onnxruntime-web": "1.31.1",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -162,9 +162,9 @@
 
     "@m8/web": ["@m8/web@workspace:apps/web"],
 
-    "@mediapipe/tasks-audio": ["@mediapipe/tasks-audio@1.3.0", "", {}, "sha512-FYD9K5cU3Z8qRtSJ+VPcgdOyVRkFD1DHgHKRu2iBa+Y07gBJ3/6GGP2kY3SjcmgnXw+uch+RBN0Sc3dNQ6MdfA=="],
+    "@mediapipe/tasks-audio": ["@mediapipe/tasks-audio@1.4.0", "", {}, "sha512-t77YoZjmSIoRTuS5xNKDI51+hFRFozBsY5a6u0FZf6YbRK1yE/JG8nmETZEPVym4eIB0C8lfna3J+cy/K704hQ=="],
 
-    "@mediapipe/tasks-vision": ["@mediapipe/tasks-vision@1.3.0", "", {}, "sha512-o6WLaHNBATRfbPJxK/gtsE8qpl4FWyyXNnDBERwRWymZ7Ep+/IcDdvj9hq0OYxotTgW1g8c2HCPRJwkFRVD1qA=="],
+    "@mediapipe/tasks-vision": ["@mediapipe/tasks-vision@1.4.0", "", {}, "sha512-XWynWyK9Zv9b7EjFt9gIRLe9GYUubpi0r7y8Tsr/4uoharaPxG1SpntU8l0XT47QenylzuvXnjQBzgnuAamc/g=="],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 
